@@ -1,0 +1,131 @@
+name: 若依接口自动化测试
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # 每天 09:00（北京时间）跑一次全量回归
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  api-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: "123456"
+          MYSQL_DATABASE: ry-vue
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -p123456"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: 安装 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 初始化数据库
+        run: |
+          mysql -h 127.0.0.1 -uroot -p123456 --default-character-set=utf8mb4 ry-vue < backend/sql/ry_20261117.sql
+          mysql -h 127.0.0.1 -uroot -p123456 --default-character-set=utf8mb4 ry-vue < backend/sql/quartz.sql
+          # 自动化环境关闭验证码，避免依赖 OCR
+          mysql -h 127.0.0.1 -uroot -p123456 ry-vue -e "update sys_config set config_value='false' where config_key='sys.account.captchaEnabled';"
+
+      - name: 构建后端
+        run: mvn -B -DskipTests package
+        working-directory: backend
+
+      - name: 启动若依后端
+        run: |
+          nohup java -Dfile.encoding=UTF-8 -jar backend/ruoyi-admin/target/ruoyi-admin.jar > backend.log 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/getInfo || true)
+            if [ "$code" = "200" ]; then echo "backend ready"; break; fi
+            sleep 3
+          done
+          tail -n 30 backend.log
+
+      - name: 安装测试依赖
+        run: pip install -r autotest/requirements.txt
+        working-directory: .
+
+      - name: 执行接口自动化
+        env:
+          RUOYI_BASE_URL: http://127.0.0.1:8080
+          MYSQL_PASSWORD: "123456"
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+        run: |
+          cd autotest
+          python -m pytest -m "not slow" --alluredir=reports/allure-results --clean-alluredir
+
+      - name: 启动前端（UI 自动化用）
+        run: |
+          git clone --depth 1 https://gitee.com/ys-gitee/RuoYi-Vue3.git frontend
+          cd frontend
+          npm install --no-audit --no-fund
+          nohup npm run dev -- --port 1024 --strictPort --host 127.0.0.1 > frontend.log 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:1024 || true)
+            if [ "$code" = "200" ]; then echo "frontend ready"; break; fi
+            sleep 2
+          done
+          tail -n 20 frontend.log
+
+      - name: 执行 UI 自动化
+        env:
+          UI_BASE_URL: http://127.0.0.1:1024
+          MYSQL_PASSWORD: "123456"
+        run: |
+          cd ui_tests
+          python -m pytest --alluredir=reports/allure-results --clean-alluredir
+
+      - name: 生成 Allure 报告
+        if: always()
+        run: |
+          curl -sSL -o allure.zip https://repo.maven.apache.org/maven2/io/qameta/allure/allure-commandline/2.29.0/allure-commandline-2.29.0.zip
+          unzip -q allure.zip -d /tmp/allure
+          /tmp/allure/allure-2.29.0/bin/allure generate autotest/reports/allure-results -o autotest/reports/allure-report --clean
+          /tmp/allure/allure-2.29.0/bin/allure generate ui_tests/reports/allure-results -o ui_tests/reports/allure-report --clean
+
+      - name: 上传报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: |
+            autotest/reports/allure-report
+            autotest/reports/report.html
+            ui_tests/reports/allure-report
+            ui_tests/reports/report.html
+            ui_tests/reports/screenshots
+            backend.log
+          retention-days: 14
+
+      - name: 失败时打印后端日志
+        if: failure()
+        run: tail -n 200 backend.log

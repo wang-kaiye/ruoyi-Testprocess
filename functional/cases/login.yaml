@@ -1,0 +1,158 @@
+# 登录认证模块功能用例（12 条）
+# 字段：id/module/sub/title/pre/steps/data/expected/priority/type/method/check
+
+- id: TC-LOGIN-001
+  module: 登录认证
+  sub: 账号密码登录
+  title: 正确账号密码登录成功
+  pre: 后端与前端正常，admin 账号存在且状态正常
+  steps: 打开登录页 → 输入 admin/admin123 → 点击登录
+  data: admin / admin123
+  expected: 登录成功跳转首页，接口返回 code=200 且 token 非空
+  priority: P0
+  type: 功能
+  method: 等价类
+  check: login_success
+
+- id: TC-LOGIN-002
+  module: 登录认证
+  sub: 账号密码登录
+  title: 密码错误时登录失败并提示
+  pre: admin 账号存在
+  steps: 输入 admin/wrong_password → 点击登录
+  data: admin / wrong_password
+  expected: 登录失败，提示「用户不存在/密码错误」，不返回 token
+  priority: P0
+  type: 功能
+  method: 等价类
+  check: login_wrong_password
+
+- id: TC-LOGIN-003
+  module: 登录认证
+  sub: 账号密码登录
+  title: 用户不存在时登录失败且不泄露账号是否存在
+  pre: 系统中不存在 at_no_such_user
+  steps: 输入 at_no_such_user/admin123 → 点击登录
+  data: at_no_such_user / admin123
+  expected: 提示与密码错误一致，不暴露账号是否存在
+  priority: P1
+  type: 安全
+  method: 错误推测
+  check: login_user_not_exist
+
+- id: TC-LOGIN-004
+  module: 登录认证
+  sub: 账号密码登录
+  title: 账号为空时登录失败
+  pre: 登录页可访问
+  steps: 账号留空、输入密码 → 点击登录
+  data: 空账号 / admin123
+  expected: 登录失败并给出账号不能为空的提示
+  priority: P1
+  type: 功能
+  method: 边界值
+  check: login_empty_username
+
+- id: TC-LOGIN-005
+  module: 登录认证
+  sub: 账号密码登录
+  title: 密码为空时登录失败
+  pre: 登录页可访问
+  steps: 输入账号、密码留空 → 点击登录
+  data: admin / 空密码
+  expected: 登录失败并给出密码不能为空的提示
+  priority: P1
+  type: 功能
+  method: 边界值
+  check: login_empty_password
+
+- id: TC-LOGIN-006
+  module: 登录认证
+  sub: 账号密码登录
+  title: 密码大小写敏感
+  pre: admin 账号存在
+  steps: 输入 admin/ADMIN123 → 点击登录
+  data: admin / ADMIN123
+  expected: 登录失败，密码区分大小写
+  priority: P2
+  type: 功能
+  method: 等价类
+  check: login_case_sensitive
+
+- id: TC-LOGIN-007
+  module: 登录认证
+  sub: 登录安全
+  title: 连续 5 次密码错误后账号锁定
+  pre: 新建状态正常的测试用户 at_lock_xxx
+  steps: 连续 5 次输入错误密码 → 第 6 次输入正确密码
+  data: 错误密码 5 次 + 正确密码 1 次
+  expected: 第 5 次后账号锁定，锁定期内正确密码也无法登录并提示封禁
+  priority: P0
+  type: 安全
+  method: 状态迁移
+  check: login_lock_after_failures
+
+- id: TC-LOGIN-008
+  module: 登录认证
+  sub: 会话与退出
+  title: 退出登录后原 token 立即失效
+  pre: 已登录获得 token
+  steps: 调用退出接口 → 用原 token 访问 getInfo
+  data: 已登录 token
+  expected: 退出成功，原 token 访问受限接口返回 401
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: logout_invalidates_token
+
+- id: TC-LOGIN-009
+  module: 登录认证
+  sub: 会话与退出
+  title: 未登录访问受限接口被拦截
+  pre: 不携带 token
+  steps: 直接访问 /getInfo
+  data: 无 token
+  expected: 返回业务码 401，不泄露用户信息
+  priority: P0
+  type: 安全
+  method: 错误推测
+  check: access_without_token
+
+- id: TC-LOGIN-010
+  module: 登录认证
+  sub: 菜单权限
+  title: admin 登录后菜单完整渲染
+  pre: admin 已登录
+  steps: 调用 getRouters → 检查菜单树
+  data: admin token
+  expected: 返回系统管理等完整菜单，菜单树非空
+  priority: P0
+  type: 功能
+  method: 场景法
+  check: admin_routers
+
+- id: TC-LOGIN-011
+  module: 登录认证
+  sub: 登录安全
+  title: 停用用户无法登录
+  pre: 新建用户并停用
+  steps: 用被停用账号登录
+  data: 停用账号 / 正确密码
+  expected: 登录失败并提示用户已封禁/停用
+  priority: P0
+  type: 功能
+  method: 状态迁移
+  check: disabled_user_login
+
+- id: TC-LOGIN-012
+  module: 登录认证
+  sub: 页面与交互
+  title: 登录页元素完整且密码遮挡
+  pre: 前端可访问
+  steps: 打开登录页 → 检查账号、密码、登录按钮、记住密码
+  data: 无
+  expected: 元素齐全，密码输入框 type=password，页面标题正确
+  priority: P1
+  type: 界面
+  method: 错误推测
+  check: ui_login_page

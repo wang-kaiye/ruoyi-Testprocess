@@ -1,0 +1,28 @@
+# 新增用户参数校验数据（数据驱动）
+# 每个 case 会覆盖 build_user_payload() 中的一个字段，期望被服务端拒绝
+user_invalid:
+  - id: 账号为空
+    field: userName
+    value: ""
+    expected_msg: 用户账号不能为空
+
+  # 已知缺陷：昵称为空时返回「数据处理失败，请联系管理员」，不是字段级提示
+  - id: 昵称为空
+    field: nickName
+    value: ""
+    expected_msg: 数据处理失败
+
+  - id: 邮箱格式错
+    field: email
+    value: not-an-email
+    expected_msg: 邮箱格式不正确
+
+  - id: 手机号超长
+    field: phonenumber
+    value: "123456789012"
+    expected_msg: 手机号码长度不能超过11个字符
+
+  - id: 账号超长
+    field: userName
+    value: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    expected_msg: 用户账号长度不能超过30个字符

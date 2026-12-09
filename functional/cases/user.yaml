@@ -1,0 +1,522 @@
+# 用户管理模块功能用例（40 条）
+
+- id: TC-USER-001
+  module: 用户管理
+  sub: 查询
+  title: 用户列表返回正确分页结构
+  pre: admin 已登录
+  steps: 打开用户管理 → 查看列表
+  data: pageNum=1, pageSize=10
+  expected: 返回 total 与 rows，rows 数量不超过 pageSize
+  priority: P0
+  type: 功能
+  method: 等价类
+  check: user_list_structure
+
+- id: TC-USER-002
+  module: 用户管理
+  sub: 查询
+  title: 按登录账号模糊查询
+  pre: 存在用户 at_u_xxx
+  steps: 输入账号片段 → 查询
+  data: at_u
+  expected: 结果均包含该片段，且命中目标用户
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: user_filter_username
+
+- id: TC-USER-003
+  module: 用户管理
+  sub: 查询
+  title: 按手机号查询
+  pre: 存在已知手机号的测试用户
+  steps: 输入手机号 → 查询
+  data: 测试用户手机号
+  expected: 精确命中该用户
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: user_filter_phone
+
+- id: TC-USER-004
+  module: 用户管理
+  sub: 查询
+  title: 按状态筛选
+  pre: 存在正常和停用用户
+  steps: 状态选择「正常」→ 查询
+  data: status=0
+  expected: 返回结果状态均为正常
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: user_filter_status
+
+- id: TC-USER-005
+  module: 用户管理
+  sub: 查询
+  title: 按部门树筛选用户
+  pre: 研发部门 103 下存在用户
+  steps: 左侧部门树点击研发部门 → 查询
+  data: deptId=103
+  expected: 返回该部门及其子部门下的用户
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: user_filter_dept
+
+- id: TC-USER-006
+  module: 用户管理
+  sub: 查询
+  title: 查询不存在的账号返回空列表
+  pre: admin 已登录
+  steps: 输入不存在的账号 → 查询
+  data: at_not_exist_zzz
+  expected: rows 为空，total=0，页面展示暂无数据
+  priority: P2
+  type: 功能
+  method: 错误推测
+  check: user_empty_result
+
+- id: TC-USER-007
+  module: 用户管理
+  sub: 新增用户
+  title: 填写完整信息新增用户成功
+  pre: admin 已登录
+  steps: 打开新增页 → 填写全部必填项 → 提交
+  data: at_u_xxx / 昵称 / At@123456 / 研发部门
+  expected: 新增成功，列表可查到，数据库落库
+  priority: P0
+  type: 功能
+  method: 等价类
+  check: user_create_success
+
+- id: TC-USER-008
+  module: 用户管理
+  sub: 新增用户
+  title: 登录账号为空时新增失败
+  pre: admin 已登录
+  steps: 账号留空、其余合法 → 提交
+  data: userName 为空
+  expected: 拒绝新增并提示「用户账号不能为空」
+  priority: P0
+  type: 功能
+  method: 边界值
+  check: user_create_username_required
+
+- id: TC-USER-009
+  module: 用户管理
+  sub: 新增用户
+  title: 登录账号长度为 1 时新增成功
+  pre: admin 已登录
+  steps: 账号输入 1 位字符 → 提交
+  data: userName=a
+  expected: 新增成功（1 位为合法下边界）
+  priority: P2
+  type: 功能
+  method: 边界值
+  check: user_create_username_len1
+
+- id: TC-USER-010
+  module: 用户管理
+  sub: 新增用户
+  title: 登录账号长度为 30 时新增成功
+  pre: admin 已登录
+  steps: 账号输入 30 位字符 → 提交
+  data: userName=30 位
+  expected: 新增成功（30 位为合法上边界）
+  priority: P1
+  type: 功能
+  method: 边界值
+  check: user_create_username_len30
+
+- id: TC-USER-011
+  module: 用户管理
+  sub: 新增用户
+  title: 登录账号长度 31 位时新增失败
+  pre: admin 已登录
+  steps: 账号输入 31 位字符 → 提交
+  data: userName=31 位
+  expected: 拒绝新增并提示长度不能超过 30 个字符
+  priority: P1
+  type: 功能
+  method: 边界值
+  check: user_create_username_len31
+
+- id: TC-USER-012
+  module: 用户管理
+  sub: 新增用户
+  title: 登录账号包含特殊字符时按规则处理
+  pre: admin 已登录
+  steps: 账号输入 at_@#$ → 提交
+  data: userName=at_@#$
+  expected: 账号只允许字母数字下划线，特殊字符应被拒绝
+  priority: P2
+  type: 安全
+  method: 错误推测
+  check: user_create_username_special
+
+- id: TC-USER-013
+  module: 用户管理
+  sub: 新增用户
+  title: 登录账号重复时新增失败
+  pre: 已存在账号 at_u_xxx
+  steps: 用相同账号再次新增
+  data: 重复账号
+  expected: 拒绝新增并提示登录账号已存在
+  priority: P0
+  type: 功能
+  method: 等价类
+  check: user_create_username_duplicate
+
+- id: TC-USER-014
+  module: 用户管理
+  sub: 新增用户
+  title: 昵称为空时新增失败
+  pre: admin 已登录
+  steps: 昵称留空、其余合法 → 提交
+  data: nickName 为空
+  expected: 拒绝新增并给出昵称不能为空的字段级提示
+  priority: P0
+  type: 功能
+  method: 边界值
+  check: user_create_nickname_required
+
+- id: TC-USER-015
+  module: 用户管理
+  sub: 新增用户
+  title: 密码为空时新增失败
+  pre: admin 已登录
+  steps: 密码留空、其余合法 → 提交
+  data: password 为空
+  expected: 拒绝新增并提示密码不能为空
+  priority: P0
+  type: 安全
+  method: 边界值
+  check: user_create_password_required
+
+- id: TC-USER-016
+  module: 用户管理
+  sub: 新增用户
+  title: 密码长度 4 位时新增失败
+  pre: admin 已登录
+  steps: 密码输入 4 位 → 提交
+  data: password=Abc1
+  expected: 拒绝新增，密码长度需在 5~20 位
+  priority: P1
+  type: 功能
+  method: 边界值
+  check: user_create_password_len4
+
+- id: TC-USER-017
+  module: 用户管理
+  sub: 新增用户
+  title: 密码长度 20 位时新增成功
+  pre: admin 已登录
+  steps: 密码输入 20 位 → 提交
+  data: password=20 位
+  expected: 新增成功（20 位为合法上边界）
+  priority: P2
+  type: 功能
+  method: 边界值
+  check: user_create_password_len20
+
+- id: TC-USER-018
+  module: 用户管理
+  sub: 新增用户
+  title: 手机号 10 位时新增失败
+  pre: admin 已登录
+  steps: 手机号输入 10 位 → 提交
+  data: phonenumber=1380000000
+  expected: 拒绝新增并提示手机号格式不正确
+  priority: P1
+  type: 功能
+  method: 边界值
+  check: user_create_phone_len10
+
+- id: TC-USER-019
+  module: 用户管理
+  sub: 新增用户
+  title: 手机号 12 位时新增失败
+  pre: admin 已登录
+  steps: 手机号输入 12 位 → 提交
+  data: phonenumber=138000000000
+  expected: 拒绝新增并提示手机号长度不能超过 11 位
+  priority: P1
+  type: 功能
+  method: 边界值
+  check: user_create_phone_len12
+
+- id: TC-USER-020
+  module: 用户管理
+  sub: 新增用户
+  title: 手机号重复时新增失败
+  pre: 已存在该手机号的用户
+  steps: 再次使用相同手机号新增
+  data: 重复手机号
+  expected: 拒绝新增并提示手机号码已存在
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: user_create_phone_duplicate
+
+- id: TC-USER-021
+  module: 用户管理
+  sub: 新增用户
+  title: 邮箱格式非法时新增失败
+  pre: admin 已登录
+  steps: 邮箱输入 not-an-email → 提交
+  data: email=not-an-email
+  expected: 拒绝新增并提示邮箱格式不正确
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: user_create_email_invalid
+
+- id: TC-USER-022
+  module: 用户管理
+  sub: 新增用户
+  title: 邮箱重复时新增失败
+  pre: 已存在该邮箱的用户
+  steps: 再次使用相同邮箱新增
+  data: 重复邮箱
+  expected: 拒绝新增并提示邮箱账号已存在
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: user_create_email_duplicate
+
+- id: TC-USER-023
+  module: 用户管理
+  sub: 新增用户
+  title: 新增用户时角色写入关联表
+  pre: admin 已登录，角色 2 存在
+  steps: 新增用户并选择普通角色 → 查数据库
+  data: roleIds=[2]
+  expected: sys_user_role 中存在该用户与角色 2 的关联
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: user_create_role_relation
+
+- id: TC-USER-024
+  module: 用户管理
+  sub: 新增用户
+  title: 备注 500 字时新增成功
+  pre: admin 已登录
+  steps: 备注输入 500 字 → 提交
+  data: remark=500 字
+  expected: 新增成功（500 字为合法上边界）
+  priority: P2
+  type: 功能
+  method: 边界值
+  check: user_create_remark_500
+
+- id: TC-USER-025
+  module: 用户管理
+  sub: 新增用户
+  title: 快速双击提交只创建一条用户
+  pre: admin 已登录
+  steps: 连续两次提交同一新增请求
+  data: 同一账号连续提交
+  expected: 只创建一条用户，第二次提示账号已存在
+  priority: P1
+  type: 功能
+  method: 错误推测
+  check: user_create_double_submit
+
+- id: TC-USER-026
+  module: 用户管理
+  sub: 新增用户
+  title: 新增用户密码在数据库加密存储
+  pre: 已新增用户
+  steps: 查询 sys_user.password
+  data: 明文密码 At@123456
+  expected: 数据库中为 BCrypt 哈希，不等于明文
+  priority: P0
+  type: 安全
+  method: 错误推测
+  check: user_create_password_encrypted
+
+- id: TC-USER-027
+  module: 用户管理
+  sub: 修改用户
+  title: 修改昵称成功并同步列表
+  pre: 已存在测试用户
+  steps: 编辑用户 → 修改昵称 → 保存
+  data: nickName=修改后的昵称
+  expected: 保存成功，详情与列表展示新昵称
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: user_update_nickname
+
+- id: TC-USER-028
+  module: 用户管理
+  sub: 修改用户
+  title: 修改为已存在账号时失败
+  pre: 已存在 admin 和测试用户
+  steps: 把测试用户账号改为 admin → 保存
+  data: userName=admin
+  expected: 拒绝修改并提示登录账号已存在
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: user_update_username_duplicate
+
+- id: TC-USER-029
+  module: 用户管理
+  sub: 修改用户
+  title: 修改不存在的用户返回业务错误
+  pre: admin 已登录
+  steps: 直接调用修改接口并传入不存在的 userId
+  data: userId=99999999
+  expected: 返回业务错误并提示用户不存在
+  priority: P2
+  type: 功能
+  method: 错误推测
+  check: user_update_not_exist
+
+- id: TC-USER-030
+  module: 用户管理
+  sub: 删除用户
+  title: 删除用户为软删除
+  pre: 已存在测试用户
+  steps: 点击删除并确认
+  data: 测试用户
+  expected: 删除成功，数据库 del_flag=2
+  priority: P0
+  type: 功能
+  method: 状态迁移
+  check: user_delete_soft
+
+- id: TC-USER-031
+  module: 用户管理
+  sub: 删除用户
+  title: 删除后用户不在列表展示
+  pre: 已存在测试用户
+  steps: 删除用户 → 回到列表搜索
+  data: 测试用户账号
+  expected: 列表中查不到该用户
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: user_delete_not_in_list
+
+- id: TC-USER-032
+  module: 用户管理
+  sub: 删除用户
+  title: 不允许删除当前登录用户
+  pre: admin 已登录
+  steps: 在用户列表删除 admin 自己
+  data: userId=1
+  expected: 拒绝删除并提示不能删除当前用户
+  priority: P0
+  type: 安全
+  method: 错误推测
+  check: user_delete_self
+
+- id: TC-USER-033
+  module: 用户管理
+  sub: 删除用户
+  title: 删除不存在的用户返回明确错误
+  pre: admin 已登录
+  steps: 删除 userId=99999999
+  data: userId=99999999
+  expected: 返回业务错误并提示用户不存在，而不是「操作失败」
+  priority: P2
+  type: 功能
+  method: 错误推测
+  check: user_delete_not_exist
+
+- id: TC-USER-034
+  module: 用户管理
+  sub: 状态管理
+  title: 停用用户后状态落库为停用
+  pre: 已存在正常测试用户
+  steps: 点击停用 → 查数据库
+  data: status=1
+  expected: 操作成功，sys_user.status=1
+  priority: P0
+  type: 功能
+  method: 状态迁移
+  check: user_disable
+
+- id: TC-USER-035
+  module: 用户管理
+  sub: 状态管理
+  title: 启用用户后状态恢复为正常
+  pre: 已存在停用测试用户
+  steps: 点击启用 → 查数据库
+  data: status=0
+  expected: 操作成功，sys_user.status=0
+  priority: P1
+  type: 功能
+  method: 状态迁移
+  check: user_enable
+
+- id: TC-USER-036
+  module: 用户管理
+  sub: 重置密码
+  title: 重置密码后新密码可登录且旧密码失效
+  pre: 已存在测试用户
+  steps: 管理员重置密码 → 用新密码登录 → 用旧密码登录
+  data: 新密码 Reset@123456
+  expected: 新密码登录成功，旧密码登录失败
+  priority: P0
+  type: 功能
+  method: 场景法
+  check: user_reset_password
+
+- id: TC-USER-037
+  module: 用户管理
+  sub: 导入导出
+  title: 导出用户列表返回 Excel 文件
+  pre: admin 已登录
+  steps: 点击导出
+  data: 无
+  expected: 返回 Excel 文件流，Content-Type 为表格类型
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: user_export_excel
+
+- id: TC-USER-038
+  module: 用户管理
+  sub: 导入导出
+  title: 下载用户导入模板成功
+  pre: admin 已登录
+  steps: 点击下载模板
+  data: 无
+  expected: 返回 Excel 模板文件，可正常打开
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: user_import_template
+
+- id: TC-USER-039
+  module: 用户管理
+  sub: 导入导出
+  title: 导入非 Excel 文件被拒绝
+  pre: admin 已登录
+  steps: 上传 txt 文件执行导入
+  data: test.txt
+  expected: 拒绝导入并提示文件格式不正确
+  priority: P2
+  type: 功能
+  method: 错误推测
+  check: user_import_invalid_file
+
+- id: TC-USER-040
+  module: 用户管理
+  sub: 安全与权限
+  title: 普通角色越权调用用户列表接口被拦截
+  pre: 使用 ry 账号登录获得 token
+  steps: 用 ry 的 token 调用 /system/user/list
+  data: ry token
+  expected: 返回 403/无权限，不能查看用户列表
+  priority: P0
+  type: 安全
+  method: 错误推测
+  check: user_forbidden_list
+

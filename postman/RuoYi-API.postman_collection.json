@@ -1,0 +1,251 @@
+{
+  "info": {
+    "_postman_id": "b7f1e5b0-6c1e-4c3a-9d38-ruoyi000001",
+    "name": "若依后台管理系统 API",
+    "description": "D1 阶段用 Postman 跑通登录与核心查询接口，token 自动写入集合变量。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 登录认证",
+      "item": [
+        {
+          "name": "登录",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var body = pm.response.json();",
+                  "pm.test('业务码为 200', function () { pm.expect(body.code).to.eql(200); });",
+                  "pm.test('返回 token', function () { pm.expect(body.token).to.be.a('string').and.not.empty; });",
+                  "pm.collectionVariables.set('token', body.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["login"]
+            }
+          }
+        },
+        {
+          "name": "获取用户信息",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var body = pm.response.json();",
+                  "pm.test('业务码为 200', function () { pm.expect(body.code).to.eql(200); });",
+                  "pm.test('登录用户是 admin', function () { pm.expect(body.user.userName).to.eql('admin'); });",
+                  "pm.test('拥有超级管理员权限', function () { pm.expect(body.permissions).to.include('*:*:*'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/getInfo",
+              "host": ["{{baseUrl}}"],
+              "path": ["getInfo"]
+            }
+          }
+        },
+        {
+          "name": "获取动态路由",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var body = pm.response.json();",
+                  "pm.test('返回路由列表', function () { pm.expect(body.code).to.eql(200); pm.expect(body.data).to.be.an('array').that.is.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/getRouters",
+              "host": ["{{baseUrl}}"],
+              "path": ["getRouters"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 用户管理",
+      "item": [
+        {
+          "name": "用户列表",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var body = pm.response.json();",
+                  "pm.test('分页结构正确', function () { pm.expect(body).to.have.property('total'); pm.expect(body).to.have.property('rows'); });",
+                  "pm.test('存在初始化用户', function () { pm.expect(body.total).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/system/user/list?pageNum=1&pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["system", "user", "list"],
+              "query": [
+                { "key": "pageNum", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "新增用户",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var body = pm.response.json();",
+                  "pm.test('新增成功', function () { pm.expect(body.code).to.eql(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"at_pm_{{$timestamp}}\",\n  \"nickName\": \"Postman演示用户\",\n  \"password\": \"At@123456\",\n  \"deptId\": 103,\n  \"phonenumber\": \"13800001111\",\n  \"email\": \"at_pm_{{$timestamp}}@example.com\",\n  \"sex\": \"0\",\n  \"status\": \"0\",\n  \"roleIds\": [2],\n  \"postIds\": [1],\n  \"remark\": \"Postman 创建\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/system/user",
+              "host": ["{{baseUrl}}"],
+              "path": ["system", "user"]
+            }
+          }
+        },
+        {
+          "name": "用户详情",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/system/user/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["system", "user", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 角色与部门",
+      "item": [
+        {
+          "name": "角色列表",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/system/role/list?pageNum=1&pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["system", "role", "list"],
+              "query": [
+                { "key": "pageNum", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "部门列表",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/system/dept/list",
+              "host": ["{{baseUrl}}"],
+              "path": ["system", "dept", "list"]
+            }
+          }
+        },
+        {
+          "name": "用户部门树",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/system/user/deptTree",
+              "host": ["{{baseUrl}}"],
+              "path": ["system", "user", "deptTree"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 系统监控",
+      "item": [
+        {
+          "name": "服务监控",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/monitor/server",
+              "host": ["{{baseUrl}}"],
+              "path": ["monitor", "server"]
+            }
+          }
+        },
+        {
+          "name": "缓存监控",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/monitor/cache",
+              "host": ["{{baseUrl}}"],
+              "path": ["monitor", "cache"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

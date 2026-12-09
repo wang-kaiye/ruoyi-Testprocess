@@ -1,0 +1,261 @@
+# 角色管理模块功能用例（20 条）
+
+- id: TC-ROLE-001
+  module: 角色管理
+  sub: 查询
+  title: 角色列表返回正确分页结构
+  pre: admin 已登录
+  steps: 打开角色管理 → 查看列表
+  data: pageNum=1, pageSize=10
+  expected: 返回 total 与 rows，rows 不超过 pageSize
+  priority: P0
+  type: 功能
+  method: 等价类
+  check: role_list_structure
+
+- id: TC-ROLE-002
+  module: 角色管理
+  sub: 查询
+  title: 按角色名称查询
+  pre: 存在角色 AT_角色_xxx
+  steps: 输入角色名称片段 → 查询
+  data: AT_角色
+  expected: 命中目标角色
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: role_filter_name
+
+- id: TC-ROLE-003
+  module: 角色管理
+  sub: 查询
+  title: 按权限字符查询
+  pre: 存在角色 at_r_xxx
+  steps: 输入权限字符 → 查询
+  data: at_r
+  expected: 精确命中该角色
+  priority: P2
+  type: 功能
+  method: 等价类
+  check: role_filter_key
+
+- id: TC-ROLE-004
+  module: 角色管理
+  sub: 新增角色
+  title: 新增角色成功并落库
+  pre: admin 已登录
+  steps: 填写角色名称、权限字符、排序、状态 → 提交
+  data: AT_角色_xxx / at_r_xxx
+  expected: 新增成功，sys_role 存在记录，status=0
+  priority: P0
+  type: 功能
+  method: 等价类
+  check: role_create_success
+
+- id: TC-ROLE-005
+  module: 角色管理
+  sub: 新增角色
+  title: 角色名称为空时新增失败
+  pre: admin 已登录
+  steps: 角色名称留空 → 提交
+  data: roleName 为空
+  expected: 拒绝新增并提示角色名称不能为空
+  priority: P1
+  type: 功能
+  method: 边界值
+  check: role_create_name_required
+
+- id: TC-ROLE-006
+  module: 角色管理
+  sub: 新增角色
+  title: 角色名称重复时新增失败
+  pre: 已存在同名角色
+  steps: 使用相同名称新增
+  data: 重复 roleName
+  expected: 拒绝新增并提示角色名称已存在
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: role_create_name_duplicate
+
+- id: TC-ROLE-007
+  module: 角色管理
+  sub: 新增角色
+  title: 权限字符为空时新增失败
+  pre: admin 已登录
+  steps: 权限字符留空 → 提交
+  data: roleKey 为空
+  expected: 拒绝新增并提示权限字符不能为空
+  priority: P1
+  type: 功能
+  method: 边界值
+  check: role_create_key_required
+
+- id: TC-ROLE-008
+  module: 角色管理
+  sub: 新增角色
+  title: 权限字符重复时新增失败
+  pre: 已存在权限字符 at_r_xxx
+  steps: 使用相同权限字符新增
+  data: 重复 roleKey
+  expected: 拒绝新增并提示角色权限已存在
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: role_create_key_duplicate
+
+- id: TC-ROLE-009
+  module: 角色管理
+  sub: 菜单权限
+  title: 新增角色时菜单权限写入关联表
+  pre: admin 已登录
+  steps: 新增角色并勾选菜单 1 → 查数据库
+  data: menuIds=[1]
+  expected: sys_role_menu 存在角色与菜单 1 的关联
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: role_create_menu_relation
+
+- id: TC-ROLE-010
+  module: 角色管理
+  sub: 菜单权限
+  title: 角色菜单树正确回显
+  pre: 已创建带菜单权限的角色
+  steps: 打开分配权限页
+  data: roleId
+  expected: 返回完整菜单树，已勾选菜单出现在 checkedKeys
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: role_menu_treeselect
+
+- id: TC-ROLE-011
+  module: 角色管理
+  sub: 数据权限
+  title: 自定义数据权限保存部门关联
+  pre: 已创建角色
+  steps: 数据范围选自定义 → 勾选部门 100、101 → 保存
+  data: dataScope=2, deptIds=[100,101]
+  expected: sys_role_dept 中存在两条部门关联
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: role_datascope_custom
+
+- id: TC-ROLE-012
+  module: 角色管理
+  sub: 数据权限
+  title: 切换为全部数据权限后清空部门关联
+  pre: 角色已设置自定义数据权限
+  steps: 数据范围改为全部 → 保存
+  data: dataScope=1
+  expected: sys_role_dept 中该角色关联被清空
+  priority: P2
+  type: 功能
+  method: 状态迁移
+  check: role_datascope_all
+
+- id: TC-ROLE-013
+  module: 角色管理
+  sub: 分配用户
+  title: 已分配用户列表返回分页结构
+  pre: 已创建角色
+  steps: 打开分配用户页 → 查看已分配列表
+  data: roleId
+  expected: 返回 total 与 rows
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: role_allocated_list
+
+- id: TC-ROLE-014
+  module: 角色管理
+  sub: 分配用户
+  title: 未分配用户列表返回分页结构
+  pre: 已创建角色
+  steps: 打开分配用户页 → 查看未分配列表
+  data: roleId
+  expected: 返回 total 与 rows，不包含已分配用户
+  priority: P2
+  type: 功能
+  method: 场景法
+  check: role_unallocated_list
+
+- id: TC-ROLE-015
+  module: 角色管理
+  sub: 状态管理
+  title: 停用角色后状态落库为 1
+  pre: 已创建正常角色
+  steps: 点击停用
+  data: status=1
+  expected: sys_role.status=1
+  priority: P1
+  type: 功能
+  method: 状态迁移
+  check: role_disable
+
+- id: TC-ROLE-016
+  module: 角色管理
+  sub: 修改角色
+  title: 修改角色名称成功
+  pre: 已创建角色
+  steps: 编辑角色名称 → 保存
+  data: roleName=AT_修改后的角色
+  expected: 保存成功，数据库名称同步更新
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: role_update_name
+
+- id: TC-ROLE-017
+  module: 角色管理
+  sub: 删除角色
+  title: 删除角色为软删除
+  pre: 已创建未被分配的角色
+  steps: 点击删除并确认
+  data: roleId
+  expected: 删除成功，sys_role.del_flag=2
+  priority: P1
+  type: 功能
+  method: 状态迁移
+  check: role_delete_soft
+
+- id: TC-ROLE-018
+  module: 角色管理
+  sub: 删除角色
+  title: 已分配用户的角色不允许删除
+  pre: 角色已分配给测试用户
+  steps: 删除该角色
+  data: roleId
+  expected: 拒绝删除并提示已分配不能删除
+  priority: P0
+  type: 功能
+  method: 错误推测
+  check: role_delete_assigned
+
+- id: TC-ROLE-019
+  module: 角色管理
+  sub: 安全与权限
+  title: 普通角色越权调用角色列表接口被拦截
+  pre: ry 账号已登录
+  steps: 用 ry token 调用 /system/role/list
+  data: ry token
+  expected: 返回 403/无权限
+  priority: P0
+  type: 安全
+  method: 错误推测
+  check: role_forbidden_list
+
+- id: TC-ROLE-020
+  module: 角色管理
+  sub: 删除角色
+  title: 删除不存在的角色返回明确错误
+  pre: admin 已登录
+  steps: 删除 roleId=99999999
+  data: roleId=99999999
+  expected: 返回业务错误并提示角色不存在
+  priority: P2
+  type: 功能
+  method: 错误推测
+  check: role_delete_not_exist

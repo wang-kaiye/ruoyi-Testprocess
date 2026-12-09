@@ -1,0 +1,44 @@
+# ============================================================
+# 若依接口自动化测试 - 全局配置
+# 说明：敏感信息支持环境变量覆盖，避免把密码写死在仓库里
+#   RUOYI_BASE_URL   覆盖 base_url
+#   MYSQL_PASSWORD   覆盖数据库密码
+# ============================================================
+env: local
+
+# 被测系统地址（若依后端默认 8080 端口，context-path 为 /）
+base_url: http://127.0.0.1:8080
+
+# 单次请求超时（秒）
+timeout: 15
+
+# 本地自签证书时置为 false
+verify_ssl: false
+
+# 登录账号（若依初始化脚本内置账号）
+account:
+  admin:
+    username: admin
+    password: admin123
+  # 普通角色账号，用于权限类用例（初始化脚本内置）
+  ry:
+    username: ry
+    password: admin123
+
+# 数据库校验配置（与 backend/ruoyi-admin/src/main/resources/application-druid.yml 保持一致）
+database:
+  host: 127.0.0.1
+  port: 3306
+  user: root
+  password: "123456"
+  database: ry-vue
+  charset: utf8mb4
+
+# 测试数据前缀，便于识别和批量清理
+data_prefix: at_
+
+# 报告输出目录
+report:
+  allure_dir: reports/allure-results
+  html: reports/report.html
+  log_dir: logs

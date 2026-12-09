@@ -1,0 +1,157 @@
+# 菜单管理模块功能用例（12 条）
+
+- id: TC-MENU-001
+  module: 菜单管理
+  sub: 查询
+  title: 菜单列表返回完整树数据
+  pre: admin 已登录
+  steps: 打开菜单管理
+  data: 无
+  expected: 返回初始化菜单数据，包含系统管理目录
+  priority: P0
+  type: 功能
+  method: 等价类
+  check: menu_tree
+
+- id: TC-MENU-002
+  module: 菜单管理
+  sub: 查询
+  title: 按菜单名称筛选
+  pre: 存在菜单 AT_菜单_xxx
+  steps: 输入菜单名称 → 查询
+  data: AT_菜单
+  expected: 命中目标菜单
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: menu_filter_name
+
+- id: TC-MENU-003
+  module: 菜单管理
+  sub: 新增菜单
+  title: 新增目录类型菜单成功
+  pre: admin 已登录
+  steps: 菜单类型选目录 → 填写名称、路由 → 提交
+  data: menuType=M
+  expected: 新增成功，menu_type=M
+  priority: P1
+  type: 功能
+  method: 判定表
+  check: menu_create_dir
+
+- id: TC-MENU-004
+  module: 菜单管理
+  sub: 新增菜单
+  title: 新增菜单类型成功
+  pre: admin 已登录
+  steps: 菜单类型选菜单 → 填写路由、组件、权限标识 → 提交
+  data: menuType=C
+  expected: 新增成功，menu_type=C
+  priority: P0
+  type: 功能
+  method: 判定表
+  check: menu_create_menu
+
+- id: TC-MENU-005
+  module: 菜单管理
+  sub: 新增菜单
+  title: 新增按钮类型成功
+  pre: 已存在父菜单
+  steps: 在父菜单下新增按钮 → 填写权限标识 → 提交
+  data: menuType=F
+  expected: 新增成功，menu_type=F
+  priority: P1
+  type: 功能
+  method: 判定表
+  check: menu_create_button
+
+- id: TC-MENU-006
+  module: 菜单管理
+  sub: 新增菜单
+  title: 菜单名称为空时新增失败
+  pre: admin 已登录
+  steps: 名称留空 → 提交
+  data: menuName 为空
+  expected: 拒绝新增并提示菜单名称不能为空
+  priority: P1
+  type: 功能
+  method: 边界值
+  check: menu_create_name_required
+
+- id: TC-MENU-007
+  module: 菜单管理
+  sub: 新增菜单
+  title: 同级菜单名称重复时新增失败
+  pre: 已存在同名菜单
+  steps: 在同一父级下新增同名菜单
+  data: 重复 menuName
+  expected: 拒绝新增并提示菜单名称已存在
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: menu_create_name_duplicate
+
+- id: TC-MENU-008
+  module: 菜单管理
+  sub: 权限标识
+  title: 新增菜单权限标识正确落库
+  pre: admin 已登录
+  steps: 新增菜单并填写权限标识 at:xxx:list
+  data: perms=at:xxx:list
+  expected: sys_menu.perms 与填写一致
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: menu_create_perms
+
+- id: TC-MENU-009
+  module: 菜单管理
+  sub: 修改菜单
+  title: 修改菜单名称成功
+  pre: 已存在测试菜单
+  steps: 编辑名称 → 保存
+  data: menuName=AT_修改后的菜单
+  expected: 保存成功，数据库同步
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: menu_update_name
+
+- id: TC-MENU-010
+  module: 菜单管理
+  sub: 删除菜单
+  title: 存在子菜单时不允许删除
+  pre: 测试菜单下存在子菜单
+  steps: 删除父菜单
+  data: 父菜单 ID
+  expected: 返回 601 并提示存在子菜单
+  priority: P0
+  type: 功能
+  method: 错误推测
+  check: menu_delete_with_child
+
+- id: TC-MENU-011
+  module: 菜单管理
+  sub: 删除菜单
+  title: 已分配给角色的菜单不允许删除
+  pre: 菜单已分配给角色
+  steps: 删除该菜单
+  data: 菜单 ID
+  expected: 返回 601 并提示菜单已分配
+  priority: P0
+  type: 功能
+  method: 错误推测
+  check: menu_delete_assigned
+
+- id: TC-MENU-012
+  module: 菜单管理
+  sub: 角色菜单树
+  title: 角色菜单树正确回显已勾选菜单
+  pre: 角色 2 存在
+  steps: 打开角色分配菜单页
+  data: roleId=2
+  expected: 返回 menus 与 checkedKeys，结构正确
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: menu_role_menu_treeselect

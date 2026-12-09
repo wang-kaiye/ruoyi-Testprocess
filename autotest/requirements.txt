@@ -1,0 +1,18 @@
+# 接口自动化框架依赖（Python 3.10+，实测 3.13）
+pytest==9.2.0
+pytest-html==4.2.0
+pytest-xdist==3.8.0
+requests==2.34.2
+PyYAML==6.0.4
+pymysql==1.2.4
+allure-pytest==2.16.2
+loguru==0.8.0
+Faker==40.69.0
+jsonschema==4.26.0
+
+# UI 自动化（ui_tests）
+selenium==4.54.0
+pytest-rerunfailures==16.7
+
+# 功能测试 Excel 生成
+openpyxl==3.1.5

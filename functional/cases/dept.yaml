@@ -1,0 +1,183 @@
+# 部门管理模块功能用例（14 条）
+
+- id: TC-DEPT-001
+  module: 部门管理
+  sub: 查询
+  title: 部门列表返回完整树数据
+  pre: admin 已登录
+  steps: 打开部门管理
+  data: 无
+  expected: 返回初始化部门数据，根节点为若依科技
+  priority: P0
+  type: 功能
+  method: 等价类
+  check: dept_tree
+
+- id: TC-DEPT-002
+  module: 部门管理
+  sub: 查询
+  title: 按部门名称筛选
+  pre: 存在部门 AT_部门_xxx
+  steps: 输入部门名称 → 查询
+  data: AT_部门
+  expected: 命中目标部门
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: dept_filter_name
+
+- id: TC-DEPT-003
+  module: 部门管理
+  sub: 新增部门
+  title: 新增部门成功且祖级列表正确
+  pre: admin 已登录
+  steps: 选择上级部门 100 → 填写名称等信息 → 提交
+  data: parentId=100
+  expected: 新增成功，ancestors=0,100
+  priority: P0
+  type: 功能
+  method: 等价类
+  check: dept_create_success
+
+- id: TC-DEPT-004
+  module: 部门管理
+  sub: 新增部门
+  title: 新增子部门时祖级列表包含父级链路
+  pre: 已存在测试部门
+  steps: 在测试部门下新增子部门
+  data: parentId=测试部门
+  expected: ancestors 追加父部门 ID
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: dept_create_child_ancestors
+
+- id: TC-DEPT-005
+  module: 部门管理
+  sub: 新增部门
+  title: 部门名称为空时新增失败
+  pre: admin 已登录
+  steps: 名称留空 → 提交
+  data: deptName 为空
+  expected: 拒绝新增并提示部门名称不能为空
+  priority: P1
+  type: 功能
+  method: 边界值
+  check: dept_create_name_required
+
+- id: TC-DEPT-006
+  module: 部门管理
+  sub: 新增部门
+  title: 同级部门名称重复时新增失败
+  pre: 父部门 100 下已存在同名部门
+  steps: 在同一父部门下新增同名部门
+  data: 重复 deptName
+  expected: 拒绝新增并提示部门名称已存在
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: dept_create_name_duplicate
+
+- id: TC-DEPT-007
+  module: 部门管理
+  sub: 新增部门
+  title: 不同父部门下允许同名部门
+  pre: 父部门 100 下已有同名部门
+  steps: 在父部门 101 下新增同名部门
+  data: parentId=101
+  expected: 新增成功
+  priority: P2
+  type: 功能
+  method: 等价类
+  check: dept_create_same_name_diff_parent
+
+- id: TC-DEPT-008
+  module: 部门管理
+  sub: 修改部门
+  title: 修改部门名称成功并落库
+  pre: 已存在测试部门
+  steps: 编辑名称 → 保存
+  data: deptName=AT_修改后的部门
+  expected: 保存成功，数据库同步
+  priority: P1
+  type: 功能
+  method: 场景法
+  check: dept_update_name
+
+- id: TC-DEPT-009
+  module: 部门管理
+  sub: 修改部门
+  title: 上级部门不能选择自己
+  pre: 已存在测试部门
+  steps: 编辑部门，把上级设为自己 → 保存
+  data: parentId=自身 ID
+  expected: 拒绝保存并提示上级部门不能是自己
+  priority: P1
+  type: 功能
+  method: 错误推测
+  check: dept_parent_self
+
+- id: TC-DEPT-010
+  module: 部门管理
+  sub: 删除部门
+  title: 存在下级部门时不允许删除
+  pre: 测试部门下存在子部门
+  steps: 删除父部门
+  data: 父部门 ID
+  expected: 返回 601 并提示存在下级部门
+  priority: P0
+  type: 功能
+  method: 错误推测
+  check: dept_delete_with_child
+
+- id: TC-DEPT-011
+  module: 部门管理
+  sub: 删除部门
+  title: 部门下存在用户时不允许删除
+  pre: 测试部门下存在用户
+  steps: 删除该部门
+  data: 部门 ID
+  expected: 返回 601 并提示部门存在用户
+  priority: P0
+  type: 功能
+  method: 错误推测
+  check: dept_delete_with_user
+
+- id: TC-DEPT-012
+  module: 部门管理
+  sub: 删除部门
+  title: 删除部门为软删除
+  pre: 已存在空测试部门
+  steps: 删除部门 → 查数据库
+  data: 部门 ID
+  expected: del_flag=2
+  priority: P1
+  type: 功能
+  method: 状态迁移
+  check: dept_delete_soft
+
+- id: TC-DEPT-013
+  module: 部门管理
+  sub: 排序
+  title: 修改部门显示顺序成功
+  pre: 已存在测试部门
+  steps: 修改排序为 1
+  data: orderNum=1
+  expected: sys_dept.order_num=1
+  priority: P2
+  type: 功能
+  method: 场景法
+  check: dept_update_sort
+
+- id: TC-DEPT-014
+  module: 部门管理
+  sub: 安全与权限
+  title: 普通角色越权调用部门列表接口被拦截
+  pre: ry 账号已登录
+  steps: 用 ry token 调用 /system/dept/list
+  data: ry token
+  expected: 返回 403/无权限
+  priority: P0
+  type: 安全
+  method: 错误推测
+  check: dept_forbidden_list

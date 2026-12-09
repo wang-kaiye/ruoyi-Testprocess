@@ -1,0 +1,157 @@
+# 基础数据模块功能用例（12 条）
+
+- id: TC-SYS-001
+  module: 基础数据
+  sub: 岗位管理
+  title: 岗位列表返回分页结构
+  pre: admin 已登录
+  steps: 打开岗位管理
+  data: pageNum=1, pageSize=5
+  expected: 返回 total 与 rows
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: post_list
+
+- id: TC-SYS-002
+  module: 基础数据
+  sub: 岗位管理
+  title: 新增岗位成功并落库
+  pre: admin 已登录
+  steps: 填写岗位编码、名称、排序 → 提交
+  data: at_p_xxx / AT_岗位_xxx
+  expected: 新增成功，sys_post 存在记录
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: post_create
+
+- id: TC-SYS-003
+  module: 基础数据
+  sub: 岗位管理
+  title: 岗位编码重复时新增失败
+  pre: 已存在岗位编码 at_p_xxx
+  steps: 使用相同编码新增
+  data: 重复 postCode
+  expected: 拒绝新增并提示岗位编码已存在
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: post_code_duplicate
+
+- id: TC-SYS-004
+  module: 基础数据
+  sub: 岗位管理
+  title: 删除岗位成功
+  pre: 已存在未分配用户的岗位
+  steps: 点击删除
+  data: postId
+  expected: 删除成功，数据库中不再存在
+  priority: P2
+  type: 功能
+  method: 场景法
+  check: post_delete
+
+- id: TC-SYS-005
+  module: 基础数据
+  sub: 字典管理
+  title: 新增字典类型成功
+  pre: admin 已登录
+  steps: 填写字典名称、类型 → 提交
+  data: AT_字典_xxx / at_d_xxx
+  expected: 新增成功，sys_dict_type 存在记录
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: dict_type_create
+
+- id: TC-SYS-006
+  module: 基础数据
+  sub: 字典管理
+  title: 字典类型重复时新增失败
+  pre: 已存在字典类型 at_d_xxx
+  steps: 使用相同类型新增
+  data: 重复 dictType
+  expected: 拒绝新增并提示字典类型已存在
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: dict_type_duplicate
+
+- id: TC-SYS-007
+  module: 基础数据
+  sub: 字典管理
+  title: 新增字典数据并可按类型查询
+  pre: 已存在字典类型 at_d_xxx
+  steps: 新增字典数据 → 按类型查询
+  data: dictType=at_d_xxx
+  expected: 查询结果包含新增的字典数据
+  priority: P0
+  type: 功能
+  method: 场景法
+  check: dict_data_create_by_type
+
+- id: TC-SYS-008
+  module: 基础数据
+  sub: 字典管理
+  title: 字典类型下存在数据时不允许删除
+  pre: 字典类型下已存在数据
+  steps: 删除字典类型
+  data: dictId
+  expected: 拒绝删除并提示已分配不能删除
+  priority: P1
+  type: 功能
+  method: 错误推测
+  check: dict_type_delete_with_data
+
+- id: TC-SYS-009
+  module: 基础数据
+  sub: 参数管理
+  title: 新增参数成功并落库
+  pre: admin 已登录
+  steps: 填写参数名称、键名、值 → 提交
+  data: at_c_xxx / value
+  expected: 新增成功，sys_config 存在记录
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: config_create
+
+- id: TC-SYS-010
+  module: 基础数据
+  sub: 参数管理
+  title: 按参数键名查询返回值
+  pre: 已存在参数 at_c_xxx
+  steps: 调用按 key 查询接口
+  data: configKey=at_c_xxx
+  expected: 返回参数值
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: config_get_by_key
+
+- id: TC-SYS-011
+  module: 基础数据
+  sub: 参数管理
+  title: 参数键名重复时新增失败
+  pre: 已存在参数键名 at_c_xxx
+  steps: 使用相同键名新增
+  data: 重复 configKey
+  expected: 拒绝新增并提示参数键名已存在
+  priority: P1
+  type: 功能
+  method: 等价类
+  check: config_key_duplicate
+
+- id: TC-SYS-012
+  module: 基础数据
+  sub: 参数管理
+  title: 刷新参数缓存成功
+  pre: admin 已登录
+  steps: 点击刷新缓存
+  data: 无
+  expected: 返回操作成功
+  priority: P2
+  type: 功能
+  method: 场景法
+  check: config_refresh_cache

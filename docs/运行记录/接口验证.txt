@@ -1,0 +1,11 @@
+# 接口连通性验证（D1 产出）
+
+## POST /login
+```json
+{"msg":"操作成功","code":200,"token":"eyJhbGciOiJIUzUxMiJ9...KXvCyq5_8g"}
+```
+
+## GET /getInfo（截取关键字段）
+```json
+{"msg":"操作成功","code":200,"permissions":["*:*:*"],"roles":["admin"],"pwdChrtype":"0","isDefaultModifyPwd":false,"isPasswordExpired":false,"user":{"createBy":"admin","createTime":"2026-12-09 15:26:29","updateBy":null,"updateTime":null,"remark":"管理员","params":{"@type":"java.util.HashMap"},"userId":1,"deptId":103,"userName":"admin","nickName":"若依","email":"ry@163.com","phonenumber":"15888888888","sex":"1","avatar":null,"status":"0","delFlag":"0","loginIp":"127.0.0.1","loginDate":
+```

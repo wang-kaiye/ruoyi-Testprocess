@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+autotest/.venv/
+autotest/reports/
+ui_tests/reports/
+autotest/logs/
+
+# Backend build
+backend/**/target/
+backend/logs/
+*.log
+
+# Local runtime / secrets
+runtime/
+.env
+
+# Frontend (third-party RuoYi-Vue3, clone via README; node_modules is huge)
+frontend/
+
+# Downloaded tools (allure 2.29, ~37MB) -> use scripts/install-allure.bat
+tools/
+
+# Generated reports (root)
+reports/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+Thumbs.db
+.DS_Store
+
+
+# 个人材料（简历、面试稿、计划），不公开
+local-notes/
