@@ -44,7 +44,24 @@ git clone --depth 1 https://gitee.com/ys-gitee/RuoYi-Vue3.git frontend
 
 ## 怎么跑
 
-### 1. 建库和启动后端
+### 一键启动 / 停止
+
+```bat
+scripts\start-all.bat      rem 启动 MySQL、Redis、后端、前端
+scripts\status-all.bat     rem 查看端口和进程
+scripts\stop-all.bat       rem 停止前端、后端、Redis（MySQL 默认保留）
+```
+
+`stop-all.bat` 如果要连 MySQL 一起停：
+
+```bat
+scripts\stop-all.bat -IncludeMysql
+```
+
+脚本在 `scripts\services.ps1`，Redis 路径、JDK 路径都在文件开头，换机器改那几行就行。
+启动日志在 `runtime\*.log`。
+
+### 手动启动
 
 ```bat
 scripts\init-db.bat 123456
@@ -54,7 +71,7 @@ cd ..
 scripts\start-backend.bat
 ```
 
-### 2. 启动前端
+### 1. 启动前端
 
 ```bat
 cd frontend
@@ -62,7 +79,7 @@ npm install
 npm run dev -- --port 1024 --strictPort
 ```
 
-### 3. 装测试依赖
+### 2. 装测试依赖
 
 ```bat
 cd autotest
@@ -70,7 +87,7 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 4. 跑测试
+### 3. 跑测试
 
 ```bat
 rem 接口：132 条
